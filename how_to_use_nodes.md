@@ -336,6 +336,27 @@ Note: There are two modes for reading history
 1. Allow the large model to query the current day of the week in any time zone.
 2. You can change the default time zone for the query. The default time zone is Asia/Shanghai.
 
+### MCP Tool with Floo
+1. The MCP tool node reads `mcp_config.json` in the project folder and converts the tools of every server listed there into tools the LLM can call directly. Tool names are prefixed with the server name, so Floo tools appear as `floo-<tool name>`.
+2. [Floo](https://getfloo.com/docs/guides/mcp) lets you build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through its remote MCP server (40 tools) at `https://api.getfloo.com/mcp` (Streamable HTTP, OAuth or an `Authorization: Bearer` header with your Floo API key).
+3. `mcp_config.json` already ships a `floo` entry next to the default `everything` entry. This project's MCP client launches servers over stdio, so the entry bridges to the remote Floo server with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) over `npx`, the same launch pattern as the `everything` entry:
+   ```json
+   "floo": {
+     "command": "npx",
+     "args": [
+       "-y",
+       "mcp-remote",
+       "https://api.getfloo.com/mcp",
+       "--transport",
+       "http-only",
+       "--header",
+       "Authorization: Bearer ${FLOO_KEY}"
+     ]
+   }
+   ```
+4. Set the `FLOO_KEY` environment variable to your Floo API key before starting ComfyUI, and do not commit the key itself to `mcp_config.json`: `mcp-remote` expands `${FLOO_KEY}` from the environment when it builds the `Authorization` header. MCP clients that support remote servers directly can skip the bridge and point at `https://api.getfloo.com/mcp` with the same header.
+5. Run the MCP tool node once to load the Floo tools, then connect it to an LLM node: the LLM can create and deploy apps, provision Postgres, and manage jobs and storage on Floo from inside the workflow.
+
 ## Workflow Nodes
 
 ### Start_Workflow and End_Workflow Nodes
