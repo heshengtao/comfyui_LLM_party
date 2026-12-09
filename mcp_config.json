@@ -6,6 +6,18 @@
           "-y",
           "@modelcontextprotocol/server-everything"
         ]
+      },
+      "floo": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mcp-remote",
+          "https://api.getfloo.com/mcp",
+          "--transport",
+          "http-only",
+          "--header",
+          "Authorization: Bearer ${FLOO_KEY}"
+        ]
       }
     }
 }
